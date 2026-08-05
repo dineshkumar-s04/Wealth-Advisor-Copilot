@@ -1,0 +1,60 @@
+# Wealth Advisor Copilot -- deployment topology.
+#
+#   Internet -> :443 caddy (auto HTTPS) -> app:8501 (Streamlit, password-gated)
+#                                              -> 127.0.0.1:8000 (uvicorn)
+#                                                     -> /data/wealth.db (volume)
+#
+# Run from the PROJECT ROOT so that the .env beside this file is picked up:
+#   docker compose up -d --build
+#
+# Required in .env:  GEMINI_API_KEY, APP_PASSWORD, SITE_ADDRESS
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    # Supplies GEMINI_API_KEY, LLM_PROVIDER and any model overrides.
+    env_file: .env
+    environment:
+      WEALTH_DB_PATH: /data/wealth.db
+      BACKEND_URL: http://127.0.0.1:8000
+      # `:?` fails the command outright if unset, rather than starting an
+      # ungated app on a public URL and letting you discover it later.
+      APP_PASSWORD: ${APP_PASSWORD:?set APP_PASSWORD in .env}
+      DAILY_GENERATION_CAP: ${DAILY_GENERATION_CAP:-25}
+    volumes:
+      # Named volume, so the audit trail survives `down`, `up --build`, and
+      # an instance reboot. `down -v` deletes it -- that is the one command
+      # that destroys history.
+      - wealth-data:/data
+    # No `ports:` key, on purpose. 8501 is reachable only from this compose
+    # network; 8000 only from inside the container itself.
+    expose:
+      - "8501"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"    # required for Let's Encrypt HTTP validation
+      - "443:443"
+      - "443:443/udp"  # HTTP/3
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Issued certificates. Without this volume every restart re-requests a
+      # certificate and you will hit Let's Encrypt rate limits.
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  wealth-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,52 @@
+# ---- Secrets ------------------------------------------------------
+# The single most important line in this file. .env holds the live API key.
+.env
+.env.*
+!.env.example
+
+# ---- Database -----------------------------------------------------
+# The audit trail is local state, not source. Never commit it.
+database/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# ---- Python -------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+build/
+dist/
+
+# ---- Virtual environments -----------------------------------------
+.venv/
+venv/
+env/
+ENV/
+
+# ---- Test & type-check caches -------------------------------------
+.pytest_cache/
+.pyright/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- Streamlit ----------------------------------------------------
+# secrets.toml is Streamlit's own credential store.
+.streamlit/secrets.toml
+
+# ---- Generated artefacts ------------------------------------------
+# Exported client PDFs are outputs, not source.
+*.pdf
+freeze.txt
+
+# ---- Editors & OS -------------------------------------------------
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store

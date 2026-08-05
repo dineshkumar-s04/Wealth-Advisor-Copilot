@@ -1,0 +1,34 @@
+# Caddy handles TLS certificate issuance and renewal automatically. The only
+# requirement is that SITE_ADDRESS resolves to this instance's public IP and
+# that ports 80 and 443 are open -- Let's Encrypt validates over HTTP.
+
+{
+	# Used for expiry notices. Optional, but a real address is worth having.
+	email {$ACME_EMAIL}
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# Streamlit drives every interaction over a websocket. Caddy upgrades
+	# these transparently, so no explicit websocket block is needed -- a
+	# common source of "the app loads but no button works" behind nginx.
+	reverse_proxy app:8501 {
+		# Streamlit's long-lived socket must not be cut at the default idle
+		# timeout while an LLM call is in flight. Frontend TIMEOUT is 120s.
+		flush_interval -1
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

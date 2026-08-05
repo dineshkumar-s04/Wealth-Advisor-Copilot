@@ -1,0 +1,30 @@
+# Wealth Advisor Copilot - runtime dependencies.
+#
+# Pinned to exact versions so a breaking upstream release cannot change
+# behaviour between now and a demo. Regenerate from a working environment with:
+#
+#   python -m pip freeze > freeze.txt        # then copy the lines you need
+#
+# To upgrade deliberately, bump a pin and re-run: python -m pytest backend/ -q
+
+# ---- Web API ------------------------------------------------------
+fastapi==0.141.1
+uvicorn==0.52.0
+
+# ---- UI -----------------------------------------------------------
+streamlit==1.60.0
+
+# ---- Persistence --------------------------------------------------
+SQLAlchemy==2.0.51
+
+# ---- PDF ----------------------------------------------------------
+reportlab==4.4.10
+
+# ---- Support ------------------------------------------------------
+python-dotenv==1.2.2
+requests==2.33.1
+
+# ---- LLM provider -------------------------------------------------
+# Only the package matching LLM_PROVIDER in .env is needed.
+google-genai==2.16.0        # LLM_PROVIDER=gemini  (default)
+# anthropic==0.75.0         # LLM_PROVIDER=anthropic -- uncomment to use

@@ -1,0 +1,13 @@
+# Default: let Git normalise text files.
+* text=auto
+
+# These are consumed by Linux and MUST keep LF endings. A CRLF shebang
+# makes the shell look for an interpreter named "bash\r".
+*.sh        text eol=lf
+Dockerfile  text eol=lf
+Caddyfile   text eol=lf
+.env.example text eol=lf
+
+# Binary
+*.pdf  binary
+*.db   binary

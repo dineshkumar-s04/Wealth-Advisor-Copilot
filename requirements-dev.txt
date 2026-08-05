@@ -1,0 +1,9 @@
+# Test and tooling dependencies. Not needed to run the app.
+#
+#   pip install -r requirements-dev.txt
+
+-r requirements.txt
+
+pytest==9.1.1
+httpx==0.28.1        # required by fastapi.testclient
+pyright==1.1.411     # optional: python -m pyright backend/ frontend/

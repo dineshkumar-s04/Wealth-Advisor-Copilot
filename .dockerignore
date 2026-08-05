@@ -1,0 +1,65 @@
+# Excluded from the Docker build context.
+#
+# This is a security file, not just a speed one. The Dockerfile does
+# `COPY backend/ ./backend/`, and without the exclusions below a build would
+# bake your live API key and the local database -- containing real generated
+# client recommendations -- into an image layer, where they persist even if a
+# later layer deletes them.
+
+# ---- Secrets ------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# ---- Local database -----------------------------------------------
+# The container gets its own at /data, from the named volume.
+database/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# ---- Version control ----------------------------------------------
+# .git can be large, and it may contain the pre-rotation key in history.
+.git
+.gitignore
+
+# ---- Python -------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+ENV/
+
+# ---- Caches -------------------------------------------------------
+.pytest_cache/
+.pyright/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- Docs and generated artefacts ---------------------------------
+# Not needed at runtime; excluding them keeps the pip layer cache valid when
+# only documentation changes.
+README.md
+DEPLOY.md
+*.pdf
+freeze.txt
+
+# ---- Editors and OS -----------------------------------------------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ---- Deployment config --------------------------------------------
+# docker-compose.yml and the Caddyfile are read by Docker and Caddy from the
+# host, never from inside the image. start.sh IS copied, so deploy/ as a whole
+# must not be excluded.
+docker-compose.yml
+deploy/Caddyfile
